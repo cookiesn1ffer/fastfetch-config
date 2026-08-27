@@ -1,0 +1,78 @@
+// ~/.config/fastfetch/config.jsonc
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+
+  "logo": {
+    "type": "file",
+    "source": "~/.config/fastfetch/logo.txt",
+    "padding": { "top": 2, "right": 4 }
+  },
+
+  "display": {
+    // one extra leading space so wide Nerd Font glyphs don't visually
+    // collide with the colon that follows them
+    "separator": " : ",
+    // icon-only for modules that don't set their own key text below
+    "key": { "type": "icon" }
+  },
+
+  "modules": [
+    // ── Hardware ─────────────────────────────────────────────
+    { "type": "custom", "format": "\u001b[90m┌──────────────────────Hardware──────────────────────┐\u001b[0m" },
+    { "type": "host",    "keyColor": "cyan" },
+    { "type": "cpu",     "keyColor": "yellow", "showPeCoreCount": true },
+    { "type": "gpu",     "keyColor": "magenta" },
+    { "type": "display", "keyColor": "green" },
+    { "type": "disk",    "keyColor": "blue", "folders": "/" },
+    { "type": "memory",  "keyColor": "red" },
+    { "type": "swap",    "keyColor": "cyan" },
+    { "type": "custom", "format": "\u001b[90m└────────────────────────────────────────────────────┘\u001b[0m" },
+
+    // ── Software ─────────────────────────────────────────────
+    { "type": "custom", "format": "\u001b[90m┌──────────────────────Software──────────────────────┐\u001b[0m" },
+    { "type": "os", "keyColor": "cyan", "format": "Arch Linux" },
+    {
+      "type": "command",
+      "keyColor": "yellow",
+      "text": "cat ~/.local/share/omarchy/branch 2>/dev/null || cat /usr/share/omarchy/branch 2>/dev/null || echo stable"
+    },
+    { "type": "kernel",   "keyColor": "magenta" },
+    { "type": "wm",       "keyColor": "green" },
+    { "type": "terminal", "keyColor": "blue" },
+    { "type": "packages", "keyColor": "red" },
+    {
+      // Theme name + its accent dots. Uses Omarchy's own helper /
+      // state file, so it always matches whatever theme is actually
+      // active. Colors are plain ANSI 30-37 codes, so the dots follow
+      // the active terminal palette rather than a fixed hex value.
+      "type": "command",
+      "keyColor": "cyan",
+      "text": "theme=$(omarchy-theme-current 2>/dev/null); [ -z \"$theme\" ] && theme=$(cat \"$HOME/.local/state/omarchy/current/theme.name\" 2>/dev/null); theme=${theme:-unknown}; printf '%s \\033[31m●\\033[32m●\\033[33m●\\033[34m●\\033[35m●\\033[36m●\\033[91m●\\033[92m●\\033[0m' \"$theme\""
+    },
+    { "type": "terminalfont", "keyColor": "yellow" },
+    { "type": "custom", "format": "\u001b[90m└────────────────────────────────────────────────────┘\u001b[0m" },
+
+    // ── Age / Uptime / Update ───────────────────────────────
+    // These three hide fastfetch's own key/separator handling (key: " ")
+    // and print a fully self-contained "icon label: value" line instead,
+    // since fastfetch's icon-vs-text key style is a single global switch
+    // and can't be mixed per-row otherwise.
+    { "type": "custom", "format": "\u001b[90m┌────────────────Age / Uptime / Update───────────────┐\u001b[0m" },
+    {
+      "type": "command",
+      "key": " ",
+      "text": "printf '\\033[35m󱦟 OS Age :\\033[0m %s days' \"$(( ( $(date +%s) - $(stat -c %W / 2>/dev/null || stat -f %B /) ) / 86400 ))\""
+    },
+    {
+      "type": "command",
+      "key": " ",
+      "text": "printf '\\033[35m󱫐 Uptime :\\033[0m ' ; awk '{u=$1; d=int(u/86400); h=int((u%86400)/3600); m=int((u%3600)/60); if(d>0) printf \"%d days, %d hours\", d, h; else if(h>0) printf \"%d hours, %d mins\", h, m; else printf \"%d mins\", m}' /proc/uptime"
+    },
+    {
+      "type": "command",
+      "key": " ",
+      "text": "ts=$(grep -E '\\[ALPM\\] (upgraded|installed)' /var/log/pacman.log | tail -1 | sed -E 's/^\\[([0-9-]+)T([0-9:]+).*/\\1 \\2/'); [ -n \"$ts\" ] && val=$(date -d \"$ts\" '+%A, %B %d %Y at %H:%M') || val=unknown; printf '\\033[35m Update :\\033[0m %s' \"$val\""
+    },
+    { "type": "custom", "format": "\u001b[90m└────────────────────────────────────────────────────┘\u001b[0m" }
+  ]
+}
